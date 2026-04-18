@@ -1,0 +1,58 @@
+{% extends "dividends/base.html" %}
+{% load humanize %}
+
+{% block title %}Tickers - Dividend Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-collection"></i> Tickers</h2>
+  <a href="{% url 'ticker_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Ticker</a>
+</div>
+
+{% if tickers %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Symbol</th>
+          <th>Name</th>
+          <th>Sector</th>
+          <th class="text-end">Shares</th>
+          <th class="text-end">Price</th>
+          <th class="text-end">Value</th>
+          <th class="text-end">Gain/Loss</th>
+          <th class="text-end">Yield</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickers %}
+        <tr>
+          <td><a href="{% url 'ticker_detail' t.pk %}" class="fw-bold text-decoration-none">{{ t.symbol }}</a></td>
+          <td>{{ t.name }}</td>
+          <td><span class="badge bg-secondary">{{ t.sector|default:"-" }}</span></td>
+          <td class="text-end">{{ t.shares|floatformat:2 }}</td>
+          <td class="text-end">${{ t.current_price|floatformat:2|intcomma }}</td>
+          <td class="text-end">${{ t.total_value|floatformat:2|intcomma }}</td>
+          <td class="text-end {% if t.gain_loss >= 0 %}text-gain{% else %}text-loss{% endif %}">
+            ${{ t.gain_loss|floatformat:2|intcomma }} ({{ t.gain_loss_pct|floatformat:1 }}%)
+          </td>
+          <td class="text-end">{{ t.dividend_yield|floatformat:2 }}%</td>
+          <td class="text-center">
+            <a href="{% url 'ticker_edit' t.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'ticker_delete' t.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center text-muted py-5">
+  <i class="bi bi-inbox fs-1"></i>
+  <p class="mt-2">No tickers yet. <a href="{% url 'ticker_create' %}">Add your first ticker</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

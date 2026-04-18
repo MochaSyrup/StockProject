@@ -1,0 +1,54 @@
+{% extends "dividends/base.html" %}
+{% load humanize %}
+
+{% block title %}Dividends - Dividend Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-cash-stack"></i> Dividends</h2>
+  <a href="{% url 'dividend_create' %}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Record Dividend</a>
+</div>
+
+{% if dividends %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Ticker</th>
+          <th>Ex-Date</th>
+          <th>Pay Date</th>
+          <th class="text-end">Per Share</th>
+          <th>Frequency</th>
+          <th class="text-end">Total Payment</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in dividends %}
+        <tr>
+          <td>
+            <a href="{% url 'ticker_detail' d.ticker.pk %}" class="fw-bold text-decoration-none">{{ d.ticker.symbol }}</a>
+          </td>
+          <td>{{ d.ex_date }}</td>
+          <td>{{ d.pay_date|default:"-" }}</td>
+          <td class="text-end">${{ d.amount_per_share|floatformat:4 }}</td>
+          <td>{{ d.get_frequency_display }}</td>
+          <td class="text-end text-gain">${{ d.total_payment|floatformat:2|intcomma }}</td>
+          <td class="text-center">
+            <a href="{% url 'dividend_edit' d.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'dividend_delete' d.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center text-muted py-5">
+  <i class="bi bi-inbox fs-1"></i>
+  <p class="mt-2">No dividends recorded yet. <a href="{% url 'dividend_create' %}">Record your first dividend</a>.</p>
+</div>
+{% endif %}
+{% endblock %}
